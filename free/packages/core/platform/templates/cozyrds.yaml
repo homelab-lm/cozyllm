@@ -244,7 +244,7 @@ spec:
           "models": {
             "type": "array",
             "title": "LLM Backends",
-            "description": "vLLM instances to proxy. URL pattern: http://<release>.<namespace>.svc.cluster.local:8000",
+            "description": "vLLM instances to proxy. URL pattern: http://<release>.<namespace>.svc:8000",
             "default": [],
             "items": {
               "type": "object",
@@ -260,6 +260,8 @@ spec:
             "type": "object",
             "title": "PostgreSQL",
             "properties": {
+              "existingSecret": {"type": "string", "default": "", "description": "Existing client Secret containing a minted PostgreSQL password (optional)."},
+              "existingSecretKey": {"type": "string", "default": "password", "description": "Password key in the existing client Secret."},
               "enabled":      {"type": "boolean", "title": "Enable managed Postgres", "default": true},
               "replicas":     {"type": "integer", "title": "Replicas", "default": 1, "minimum": 1, "maximum": 3},
               "size":         {"type": "string",  "title": "PVC size", "default": "5Gi", "pattern": "^[0-9]+(Mi|Gi|Ti)$"},
@@ -502,13 +504,15 @@ spec:
               "user"
             ],
             "properties": {
+              "existingSecret": {"type": "string", "default": "", "description": "Existing client Secret containing a minted PostgreSQL password (optional)."},
+              "existingSecretKey": {"type": "string", "default": "password", "description": "Password key in the existing client Secret."},
               "name": {
                 "description": "Database name JupyterHub stores its state in.",
                 "type": "string",
                 "default": "jupyterhub"
               },
               "password": {
-                "description": "Optional explicit password. When empty, the cozystack postgres chart generates and preserves one via lookup.",
+                "description": "Optional explicit password for legacy or ComputePlane databases. On Cozystack 1.8+ use existingSecret or automatic mint for a new managed account.",
                 "type": "string",
                 "default": ""
               },
@@ -640,13 +644,15 @@ spec:
               "user"
             ],
             "properties": {
+              "existingSecret": {"type": "string", "default": "", "description": "Existing client Secret containing a minted PostgreSQL password (optional)."},
+              "existingSecretKey": {"type": "string", "default": "password", "description": "Password key in the existing client Secret."},
               "name": {
                 "description": "Database name Langflow stores its flows, users, and API keys in.",
                 "type": "string",
                 "default": "langflow"
               },
               "password": {
-                "description": "Optional explicit password. When empty, the cozystack postgres chart generates and preserves one via lookup.",
+                "description": "Optional explicit password for legacy or ComputePlane databases. On Cozystack 1.8+ use existingSecret or automatic mint for a new managed account.",
                 "type": "string",
                 "default": ""
               },
@@ -684,12 +690,12 @@ spec:
               "cpu": {
                 "description": "CPU request and limit (e.g. 500m, 2).",
                 "type": "string",
-                "default": ""
+                "default": "500m"
               },
               "memory": {
                 "description": "Memory request and limit (e.g. 512Mi, 2Gi).",
                 "type": "string",
-                "default": ""
+                "default": "2Gi"
               }
             }
           },

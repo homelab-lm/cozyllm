@@ -30,7 +30,7 @@ sign-ups are pending-approval; approve them from Admin Panel.
 Common failures:
   - Pod Pending: insufficient capacity on any node.
   - "DATABASE_URL not set": sibling Postgres has not finished reconciling
-    yet; the pod will retry once the postgres-{{ .Release.Name }}-db-credentials
+    yet; the pod will retry once the PostgreSQL client credentials
     Secret materialises.
   - Models do not appear in UI: check Settings -> Connections -> OpenAI API.
     spec.openaiBaseApiUrl and spec.openaiApiKey populate this on first install

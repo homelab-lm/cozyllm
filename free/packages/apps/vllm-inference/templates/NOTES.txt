@@ -25,4 +25,4 @@ Common failures:
   - 401/403 from HuggingFace: huggingfaceToken is invalid or lacks access to
     the specific gated model.
 
-In-cluster URL once Ready: http://{{ include "vllm-inference.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:8000/v1
+In-cluster URL once Ready: http://{{ include "vllm-inference.fullname" . }}.{{ .Release.Namespace }}.svc:8000/v1

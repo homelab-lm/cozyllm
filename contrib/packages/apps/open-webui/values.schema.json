@@ -2,6 +2,7 @@
   "title": "Chart Values",
   "type": "object",
   "properties": {
+    "clusterDomain": {"type": "string", "default": "", "description": "Kubernetes DNS suffix for internal services. Empty uses the platform domain or cozy.local."},
     "host": {
       "description": "Hostname for external access via Ingress. Leave empty to skip Ingress.",
       "type": "string",
@@ -23,13 +24,15 @@
         "user"
       ],
       "properties": {
+        "existingSecret": {"type": "string", "default": "", "description": "Existing client Secret containing a minted PostgreSQL password (optional)."},
+        "existingSecretKey": {"type": "string", "default": "password", "description": "Password key in the existing client Secret."},
         "name": {
           "description": "Database name Open WebUI stores users, conversations, and configuration in.",
           "type": "string",
           "default": "openwebui"
         },
         "password": {
-          "description": "Optional explicit password. When empty, the cozystack postgres chart generates and preserves one via lookup.",
+          "description": "Optional explicit password for legacy or ComputePlane databases. On Cozystack 1.8+ use existingSecret or automatic mint for a new managed account.",
           "type": "string",
           "default": ""
         },
@@ -113,12 +116,12 @@
         "cpu": {
           "description": "CPU request and limit (e.g. 500m, 2).",
           "type": "string",
-          "default": ""
+          "default": "500m"
         },
         "memory": {
           "description": "Memory request and limit (e.g. 512Mi, 2Gi).",
           "type": "string",
-          "default": ""
+          "default": "2Gi"
         }
       }
     },

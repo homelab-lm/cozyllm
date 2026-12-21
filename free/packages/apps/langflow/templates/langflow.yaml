@@ -67,8 +67,52 @@ metadata:
   # the ApplicationDefinition; the wrapping HelmRelease we render here must have a
   # different name to avoid the "patch a resource with different ownership" failure.
   name: {{ .Release.Name }}-app
+  {{- with include "cozyllm.flux.shardLabels" . }}
+  labels:
+    {{- . | nindent 4 }}
+  {{- end }}
 spec:
   interval: 5m
+  # Upstream langflow-ide 0.1.2 hard-codes cluster.local in BACKEND_URL.
+  # Same-namespace DNS also works on custom cluster domains such as cozy.local.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: langflow-service-frontend
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: langflow-service-frontend
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: langflow-ide
+                        env:
+                          - name: BACKEND_URL
+                            value: http://langflow-service-backend:7860
+          - target:
+              kind: StatefulSet
+              name: langflow-service
+            patch: |
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: langflow-service
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: langflow-ide
+                        startupProbe:
+                          httpGet:
+                            path: /health
+                            port: http
+                          periodSeconds: 10
+                          failureThreshold: 30
   {{- if .Values.computePlane }}
   kubeConfig:
     secretRef:
@@ -156,8 +200,8 @@ spec:
           password:
             valueFrom:
               secretKeyRef:
-                name: "postgres-{{ .Release.Name }}-db-credentials"
-                key: "{{ .Values.database.user }}"
+                name: {{ include "cozyllm.postgres.secretName" (dict "root" . "database" (printf "%s-db" .Release.Name) "settings" .Values.database) | quote }}
+                key: {{ include "cozyllm.postgres.secretKey" (dict "root" . "database" (printf "%s-db" .Release.Name) "settings" .Values.database) | quote }}
           {{- end }}
           database:
             value: "{{ .Values.database.name }}"

@@ -4,6 +4,10 @@ AI application catalogs for [Cozystack](https://cozystack.io), hosted by [Ænix]
 
 > **Not part of the Cozystack project and not part of the CNCF.** Cozystack is a CNCF Sandbox project; nothing here is endorsed by, released by, or the responsibility of the CNCF or of the Cozystack maintainers acting as such. Cozystack is a trademark of the Linux Foundation, used here only to describe what these catalogs are for.
 
+## Compatibility
+
+For Cozystack 1.8 managed PostgreSQL credentials, migration notes, and chart compatibility fixes, see [Cozystack 1.8 compatibility](docs/cozystack-1.8-compatibility.md).
+
 ## Sections
 
 The repository follows the component split a Linux distribution uses. **What decides the section is what this repository stores, not the licence of the software an application runs.**

@@ -28,13 +28,15 @@
         "user"
       ],
       "properties": {
+        "existingSecret": {"type": "string", "default": "", "description": "Existing client Secret containing a minted PostgreSQL password (optional)."},
+        "existingSecretKey": {"type": "string", "default": "password", "description": "Password key in the existing client Secret."},
         "name": {
           "description": "Database name JupyterHub stores its state in.",
           "type": "string",
           "default": "jupyterhub"
         },
         "password": {
-          "description": "Optional explicit password. When empty, the cozystack postgres chart generates and preserves one via lookup.",
+          "description": "Optional explicit password for legacy or ComputePlane databases. On Cozystack 1.8+ use existingSecret or automatic mint for a new managed account.",
           "type": "string",
           "default": ""
         },

@@ -45,20 +45,14 @@ spec:
                   name: {{ include "litellm.fullname" . }}-master-key
                   key: key
             {{- if .Values.postgres.enabled }}
-            # Canonical Pattern C wiring: the `postgres-<name>-credentials`
-            # Secret keys passwords by username (see cozystack/packages/system/
-            # postgres-rd/cozyrds/postgres.yaml). The DATABASE_URL is composed
-            # via Kubernetes env-var expansion ($(VAR)) — these vars must
-            # appear above DATABASE_URL in the list. cozystack-generated
-            # passwords are alphanumeric (randAlphaNum 32), so URL-encoding
-            # is not required.
+            # Read the client password from the Secret initialized by the credential bootstrap.
             - name: DATABASE_USER
               value: {{ .Values.postgres.user | quote }}
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: postgres-{{ include "litellm.postgresName" . }}-credentials
-                  key: {{ .Values.postgres.user }}
+                  name: {{ include "cozyllm.postgres.secretName" (dict "root" . "database" (include "litellm.postgresName" .) "settings" .Values.postgres) | quote }}
+                  key: {{ include "cozyllm.postgres.secretKey" (dict "root" . "database" (include "litellm.postgresName" .) "settings" .Values.postgres) | quote }}
             - name: DATABASE_HOST
               value: "postgres-{{ include "litellm.postgresName" . }}-rw"
             - name: DATABASE_NAME

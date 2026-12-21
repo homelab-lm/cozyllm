@@ -5,6 +5,10 @@ metadata:
   # the ApplicationDefinition; the wrapping HelmRelease we render here must have a
   # different name to avoid the "patch a resource with different ownership" failure.
   name: {{ .Release.Name }}-app
+  {{- with include "cozyllm.flux.shardLabels" . }}
+  labels:
+    {{- . | nindent 4 }}
+  {{- end }}
 spec:
   interval: 5m
   chart:
@@ -24,6 +28,7 @@ spec:
       namespace: {{ .Release.Namespace }}
     {{- end }}
   values:
+    clusterDomain: {{ .Values.clusterDomain | default (index (.Values._cluster | default dict) "cluster-domain" | default "cozy.local") | quote }}
     # Pin the Service name deterministically. The upstream fullname helper
     # collapses to the release name when it already contains "open-webui"
     # (e.g. a CR named `open-webui` → release `open-webui-app` → Service
@@ -72,8 +77,8 @@ spec:
       - name: DATABASE_PASSWORD
         valueFrom:
           secretKeyRef:
-            name: postgres-{{ .Release.Name }}-db-credentials
-            key: {{ .Values.database.user }}
+            name: {{ include "cozyllm.postgres.secretName" (dict "root" . "database" (printf "%s-db" .Release.Name) "settings" .Values.database) | quote }}
+            key: {{ include "cozyllm.postgres.secretKey" (dict "root" . "database" (printf "%s-db" .Release.Name) "settings" .Values.database) | quote }}
       {{- if .Values.qdrant.enabled }}
       # RAG vector store wired to a cozystack-managed Qdrant.
       - name: VECTOR_DB

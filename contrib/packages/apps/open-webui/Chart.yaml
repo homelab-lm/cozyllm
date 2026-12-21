@@ -2,7 +2,7 @@ apiVersion: v2
 name: open-webui
 description: Open WebUI — chat interface over OpenAI-compatible APIs (vLLM, LiteLLM) on Cozystack
 type: application
-version: 0.2.0
+version: 0.2.1
 appVersion: "0.9.6"
 keywords:
   - ai
@@ -13,3 +13,8 @@ keywords:
 sources:
   - https://github.com/open-webui/open-webui
   - https://github.com/open-webui/helm-charts
+
+dependencies:
+  - name: cozyllm-managed-postgres
+    version: 0.1.0
+    repository: file://../../../../common/managed-postgres

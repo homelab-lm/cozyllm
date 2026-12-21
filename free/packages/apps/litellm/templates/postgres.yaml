@@ -13,10 +13,11 @@ spec:
   storageClass: {{ . }}
   {{- end }}
   users:
-    {{ .Values.postgres.user }}: {}
+    {{ .Values.postgres.user | quote }}: {{ include "cozyllm.postgres.userSpec" (dict "root" . "database" (include "litellm.postgresName" .) "settings" .Values.postgres) }}
   databases:
     {{ .Values.postgres.name }}:
       roles:
         admin:
           - {{ .Values.postgres.user }}
+{{ include "cozyllm.postgres.bootstrap" (dict "root" . "database" (include "litellm.postgresName" .) "settings" .Values.postgres) }}
 {{- end }}

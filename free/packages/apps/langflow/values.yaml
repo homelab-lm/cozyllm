@@ -20,10 +20,16 @@ computePlane: false
 ## @field {int} replicas - Number of database instances.
 ## @field {string} user - Database user Langflow connects as.
 ## @field {string} name - Database name Langflow stores its flows, users, and API keys in.
-## @field {string} [password] - Optional explicit password. When empty, the cozystack postgres chart generates and preserves one via lookup.
+## @field {string} [password] - Optional explicit password for legacy or ComputePlane databases. On Cozystack 1.8+ use an existingSecret or automatic mint for a new managed account.
+
+## @field {string} [existingSecret] - Existing client Secret containing a minted password for a managed database account.
+## @field {string} [existingSecretKey] - Key in the existing client Secret (defaults to password).
 
 ## @param {Database} database - PostgreSQL configuration.
 database:
+  # Optional existing Secret containing a minted client password.
+  existingSecret: ""
+  existingSecretKey: password
   size: 5Gi
   replicas: 2
   user: langflow
@@ -40,8 +46,8 @@ database:
 
 ## @param {Resources} [resources] - Container resources.
 resources:
-  cpu: ""
-  memory: ""
+  cpu: "500m"
+  memory: "2Gi"
 
 ##
 ## @section Replication

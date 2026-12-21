@@ -8,6 +8,9 @@ host: ""
 ## @param {string} [storageClass] - StorageClass for the managed Postgres PVCs. Leave empty to use cluster default.
 storageClass: ""
 
+## @param {string} clusterDomain - Kubernetes DNS suffix for upstream internal services. Empty uses the platform domain or cozy.local.
+clusterDomain: ""
+
 ##
 ## @section Database configuration
 ##
@@ -17,10 +20,16 @@ storageClass: ""
 ## @field {int} replicas - Number of database instances.
 ## @field {string} user - Database user Open WebUI connects as.
 ## @field {string} name - Database name Open WebUI stores users, conversations, and configuration in.
-## @field {string} [password] - Optional explicit password. When empty, the cozystack postgres chart generates and preserves one via lookup.
+## @field {string} [password] - Optional explicit password for legacy or ComputePlane databases. On Cozystack 1.8+ use an existingSecret or automatic mint for a new managed account.
+
+## @field {string} [existingSecret] - Existing client Secret containing a minted password for a managed database account.
+## @field {string} [existingSecretKey] - Key in the existing client Secret (defaults to password).
 
 ## @param {Database} database - PostgreSQL configuration.
 database:
+  # Optional existing Secret containing a minted client password.
+  existingSecret: ""
+  existingSecretKey: password
   size: 5Gi
   replicas: 2
   user: openwebui
@@ -46,7 +55,7 @@ qdrant:
 ## @section LLM backend
 ##
 
-## @param {string} [openaiBaseApiUrl] - OpenAI-compatible API endpoint. Point this at a litellm gateway (e.g. http://litellm-<name>.<namespace>.svc.cluster.local:4000/v1) to expose every model behind that gateway as a chat option in Open WebUI. Empty falls back to the public OpenAI API.
+## @param {string} [openaiBaseApiUrl] - OpenAI-compatible API endpoint. Point this at a litellm gateway (e.g. http://litellm-<name>.<namespace>.svc:4000/v1) to expose every model behind that gateway as a chat option in Open WebUI. Empty falls back to the public OpenAI API.
 openaiBaseApiUrl: ""
 
 ## @param {string} [openaiApiKey] - Bearer token for the API endpoint above. For LiteLLM, this is the master key. Stored as a Kubernetes Secret.
@@ -62,8 +71,8 @@ openaiApiKey: ""
 
 ## @param {Resources} [resources] - Container resources.
 resources:
-  cpu: ""
-  memory: ""
+  cpu: "500m"
+  memory: "2Gi"
 
 ##
 ## @section Replication

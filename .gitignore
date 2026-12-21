@@ -3,3 +3,6 @@
 
 # macOS
 .DS_Store
+
+# Locally built Helm dependencies
+**/charts/cozyllm-managed-postgres-*.tgz

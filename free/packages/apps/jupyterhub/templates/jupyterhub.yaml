@@ -5,6 +5,10 @@ metadata:
   # the ApplicationDefinition; the wrapping HelmRelease we render here must have a
   # different name to avoid the "patch a resource with different ownership" failure.
   name: {{ .Release.Name }}-app
+  {{- with include "cozyllm.flux.shardLabels" . }}
+  labels:
+    {{- . | nindent 4 }}
+  {{- end }}
 spec:
   interval: 5m
   {{- if .Values.computePlane }}
@@ -47,20 +51,60 @@ spec:
     scheduling:
       userScheduler:
         enabled: false
-    {{- if and .Values.resources (or .Values.resources.cpu .Values.resources.memory) }}
+    # The notebook chart expects a numeric CPU value (not Kubernetes millicores)
+    # and KubeSpawner uses binary memory suffixes such as G rather than Gi.
+    {{- if or (not .Values.computePlane) ((.Values.resources | default dict).cpu) ((.Values.resources | default dict).memory) }}
     singleuser:
-      {{- with .Values.resources.cpu }}
-      cpu:
-        limit: {{ . }}
-        guarantee: {{ . }}
+      {{- if not .Values.computePlane }}
+      cloudMetadata:
+        blockWithIptables: false
+      networkPolicy:
+        enabled: true
+        egressAllowRules:
+          cloudMetadataServer: false
       {{- end }}
-      {{- with .Values.resources.memory }}
+      {{- with (.Values.resources | default dict).cpu }}
+      {{- $cpu := printf "%v" . }}
+      {{- if not (regexMatch "^[0-9]+(\\.[0-9]+)?m?$" $cpu) }}
+      {{- fail "Notebook CPU must be a number of cores or millicores (e.g. 1, 0.5, 500m)" }}
+      {{- end }}
+      {{- $cores := float64 (trimSuffix "m" $cpu) }}
+      {{- if hasSuffix "m" $cpu }}{{ $cores = divf $cores 1000 }}{{ end }}
+      cpu:
+        limit: {{ $cores }}
+        guarantee: {{ $cores }}
+      {{- end }}
+      {{- with (.Values.resources | default dict).memory }}
+      {{- $memory := regexReplaceAll "([KMGTPE])i$" . "${1}" }}
       memory:
-        limit: {{ . | quote }}
-        guarantee: {{ . | quote }}
+        limit: {{ $memory | quote }}
+        guarantee: {{ $memory | quote }}
       {{- end }}
     {{- end }}
+    {{- if not .Values.computePlane }}
+    # Install on the tenant network without requiring a LoadBalancer, privileged
+    # metadata init container or cluster-wide notebook image pre-puller.
+    proxy:
+      service:
+        type: ClusterIP
+    prePuller:
+      hook:
+        enabled: false
+      continuous:
+        enabled: false
+    {{- end }}
     hub:
+      {{- if not .Values.computePlane }}
+      labels:
+        policy.cozystack.io/allow-to-apiserver: "true"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 1Gi
+      {{- end }}
       db:
         type: postgres
         url: postgresql://{{ .Values.database.user }}@postgres-{{ .Release.Name }}-db-rw:5432/{{ .Values.database.name }}
@@ -104,7 +148,7 @@ spec:
   {{- else }}
   valuesFrom:
     - kind: Secret
-      name: postgres-{{ .Release.Name }}-db-credentials
-      valuesKey: {{ .Values.database.user }}
+      name: {{ include "cozyllm.postgres.secretName" (dict "root" . "database" (printf "%s-db" .Release.Name) "settings" .Values.database) | quote }}
+      valuesKey: {{ include "cozyllm.postgres.secretKey" (dict "root" . "database" (printf "%s-db" .Release.Name) "settings" .Values.database) | quote }}
       targetPath: hub.db.password
   {{- end }}

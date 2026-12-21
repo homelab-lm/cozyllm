@@ -44,6 +44,8 @@
       "type": "object",
       "title": "PostgreSQL",
       "properties": {
+        "existingSecret": {"type": "string", "default": "", "description": "Existing client Secret containing a minted PostgreSQL password (optional)."},
+        "existingSecretKey": {"type": "string", "default": "password", "description": "Password key in the existing client Secret."},
         "enabled": {
           "type": "boolean",
           "title": "Enable managed Postgres",

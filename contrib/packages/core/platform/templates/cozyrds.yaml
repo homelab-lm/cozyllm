@@ -34,13 +34,15 @@ spec:
               "user"
             ],
             "properties": {
+              "existingSecret": {"type": "string", "default": "", "description": "Existing client Secret containing a minted PostgreSQL password (optional)."},
+              "existingSecretKey": {"type": "string", "default": "password", "description": "Password key in the existing client Secret."},
               "name": {
                 "description": "Database name n8n stores its workflows, credentials, and executions in.",
                 "type": "string",
                 "default": "n8n"
               },
               "password": {
-                "description": "Optional explicit password. When empty, the cozystack postgres chart generates and preserves one via lookup.",
+                "description": "Optional explicit password for legacy or ComputePlane databases. On Cozystack 1.8+ use existingSecret or automatic mint for a new managed account.",
                 "type": "string",
                 "default": ""
               },
@@ -80,8 +82,8 @@ spec:
             "type": "object",
             "default": {},
             "properties": {
-              "cpu": {"type": "string", "title": "CPU", "default": "", "description": "CPU request and limit (e.g. 500m, 2)."},
-              "memory": {"type": "string", "title": "Memory", "default": "", "description": "Memory request and limit (e.g. 512Mi, 2Gi)."}
+              "cpu": {"type": "string", "title": "CPU", "default": "500m", "description": "CPU request and limit (e.g. 500m, 2)."},
+              "memory": {"type": "string", "title": "Memory", "default": "2Gi", "description": "Memory request and limit (e.g. 512Mi, 2Gi)."}
             }
           },
           "replicaCount": {
@@ -157,6 +159,7 @@ spec:
         "title": "Chart Values",
         "type": "object",
         "properties": {
+          "clusterDomain": {"type": "string", "default": "", "description": "Kubernetes DNS suffix for internal services. Empty uses the platform domain or cozy.local."},
           "host": {
             "description": "Hostname for external access via Ingress. Leave empty to skip Ingress.",
             "type": "string",
@@ -178,13 +181,15 @@ spec:
               "user"
             ],
             "properties": {
+              "existingSecret": {"type": "string", "default": "", "description": "Existing client Secret containing a minted PostgreSQL password (optional)."},
+              "existingSecretKey": {"type": "string", "default": "password", "description": "Password key in the existing client Secret."},
               "name": {
                 "description": "Database name Open WebUI stores users, conversations, and configuration in.",
                 "type": "string",
                 "default": "openwebui"
               },
               "password": {
-                "description": "Optional explicit password. When empty, the cozystack postgres chart generates and preserves one via lookup.",
+                "description": "Optional explicit password for legacy or ComputePlane databases. On Cozystack 1.8+ use existingSecret or automatic mint for a new managed account.",
                 "type": "string",
                 "default": ""
               },
@@ -251,7 +256,7 @@ spec:
             }
           },
           "openaiBaseApiUrl": {
-            "description": "OpenAI-compatible API endpoint. Point this at a litellm gateway (e.g. http://litellm-\u003cname\u003e.<namespace>.svc.cluster.local:4000/v1) to expose every model behind that gateway as a chat option in Open WebUI. Empty falls back to the public OpenAI API.",
+            "description": "OpenAI-compatible API endpoint. Point this at a litellm gateway (e.g. http://litellm-\u003cname\u003e.<namespace>.svc:4000/v1) to expose every model behind that gateway as a chat option in Open WebUI. Empty falls back to the public OpenAI API.",
             "type": "string",
             "default": ""
           },
@@ -265,8 +270,8 @@ spec:
             "type": "object",
             "default": {},
             "properties": {
-              "cpu": {"type": "string", "title": "CPU", "default": "", "description": "CPU request and limit (e.g. 500m, 2)."},
-              "memory": {"type": "string", "title": "Memory", "default": "", "description": "Memory request and limit (e.g. 512Mi, 2Gi)."}
+              "cpu": {"type": "string", "title": "CPU", "default": "500m", "description": "CPU request and limit (e.g. 500m, 2)."},
+              "memory": {"type": "string", "title": "Memory", "default": "2Gi", "description": "Memory request and limit (e.g. 512Mi, 2Gi)."}
             }
           },
           "replicaCount": {

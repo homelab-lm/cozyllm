@@ -13,7 +13,7 @@
 #       holmesgpt:
 #         enabled: true
 #         model: "openai/qwen-7b"
-#         openaiBaseUrl: "http://litellm-<release>.<namespace>.svc.cluster.local:4000/v1"
+#         openaiBaseUrl: "http://litellm-<release>.<namespace>.svc:4000/v1"
 #         openaiApiKey: "<litellm-master-key>"
 holmesgpt:
   # Set to true to install the cluster-wide HolmesGPT instance.

@@ -1,0 +1,6 @@
+dependencies:
+- name: cozyllm-managed-postgres
+  repository: file://../../../../common/managed-postgres
+  version: 0.1.0
+digest: sha256:7b6ee42caf25422bc3d42f6677bb1a0baaa5a5c07f38a1873dc0b43db6ed4a1c
+generated: "2026-12-21T11:57:28.778114-06:00"

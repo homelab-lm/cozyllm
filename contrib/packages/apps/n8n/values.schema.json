@@ -23,13 +23,15 @@
         "user"
       ],
       "properties": {
+        "existingSecret": {"type": "string", "default": "", "description": "Existing client Secret containing a minted PostgreSQL password (optional)."},
+        "existingSecretKey": {"type": "string", "default": "password", "description": "Password key in the existing client Secret."},
         "name": {
           "description": "Database name n8n stores its workflows, credentials, and executions in.",
           "type": "string",
           "default": "n8n"
         },
         "password": {
-          "description": "Optional explicit password. When empty, the cozystack postgres chart generates and preserves one via lookup.",
+          "description": "Optional explicit password for legacy or ComputePlane databases. On Cozystack 1.8+ use existingSecret or automatic mint for a new managed account.",
           "type": "string",
           "default": ""
         },
@@ -72,12 +74,12 @@
         "cpu": {
           "description": "CPU request and limit (e.g. 500m, 2).",
           "type": "string",
-          "default": ""
+          "default": "500m"
         },
         "memory": {
           "description": "Memory request and limit (e.g. 512Mi, 2Gi).",
           "type": "string",
-          "default": ""
+          "default": "2Gi"
         }
       }
     },

@@ -14,8 +14,8 @@ Common failures:
   - init container wait-for-postgres stuck: sibling Postgres CR is not
     reconciling. Check postgres-{{ include "litellm.postgresName" . }} HelmRelease status.
   - CrashLoopBackOff with "FATAL: password authentication failed": the
-    postgres-{{ include "litellm.postgresName" . }}-credentials Secret lacks a key matching
-    spec.postgres.user ({{ .Values.postgres.user }}).
+    Check the dedicated PostgreSQL client Secret and its bootstrap Job on
+    Cozystack 1.8+, or the legacy credentials Secret on earlier releases.
 
-In-cluster URL once Ready: http://{{ include "litellm.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:4000/v1
+In-cluster URL once Ready: http://{{ include "litellm.fullname" . }}.{{ .Release.Namespace }}.svc:4000/v1
 Use spec.masterKey as the Authorization Bearer token.

@@ -12,12 +12,10 @@ spec:
   storageClass: {{ . }}
   {{- end }}
   users:
-    {{ .Values.database.user }}:
-      {{- with .Values.database.password }}
-      password: {{ . | quote }}
-      {{- end }}
+    {{ .Values.database.user | quote }}: {{ include "cozyllm.postgres.userSpec" (dict "root" . "database" (printf "%s-db" .Release.Name) "settings" .Values.database) }}
   databases:
     {{ .Values.database.name }}:
       roles:
         admin:
           - {{ .Values.database.user }}
+{{ include "cozyllm.postgres.bootstrap" (dict "root" . "database" (printf "%s-db" .Release.Name) "settings" .Values.database) }}

@@ -8,6 +8,10 @@ AI application catalogs for [Cozystack](https://cozystack.io), hosted by [Ænix]
 
 For Cozystack 1.8 managed PostgreSQL credentials, migration notes, and chart compatibility fixes, see [Cozystack 1.8 compatibility](docs/cozystack-1.8-compatibility.md).
 
+## OCI marketplace
+
+Use [the OCI catalog build](docs/oci-marketplace.md) to package Free and Contrib into one repository for Cozystack Admin → Repositories. The Git/Helm installation flow remains supported.
+
 ## Sections
 
 The repository follows the component split a Linux distribution uses. **What decides the section is what this repository stores, not the licence of the software an application runs.**

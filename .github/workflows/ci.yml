@@ -48,6 +48,17 @@ jobs:
             done
           done
 
+      - name: Validate generated OCI marketplace catalog
+        run: |
+          set -e
+          output=$(mktemp -d)/catalog
+          python3 scripts/build-oci-catalog.py --output "$output"
+          for chart in "$output"/packages/apps/*/ "$output"/packages/system/*/; do
+            helm lint "$chart"
+            helm template ci-oci "$chart" > /dev/null
+          done
+          helm template ci-oci "$output/packages/apps/comfyui" --set computePlane=true | grep -F 'name: homelab-cozyllm-free-default-comfyui-workload'
+
       - name: Validate platform chart
         run: |
           set -e
